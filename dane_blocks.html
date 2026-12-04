@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101226">
+<meta name="description" content="DANÉ BLOCKS — game puzzle balok gratis. Susun balok, bersihkan baris dan kolom, raih skor tertinggi!">
+<title>DANÉ BLOCKS — Block Puzzle</title>
+<style>
+:root{color-scheme:dark;--bg:#101226;--panel:#191d38;--panel2:#222747;--line:#30375d;--text:#f4f5ff;--muted:#a8afd0;--accent:#8c7bff;--cyan:#56d9ee}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#34336d 0%,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:22px 14px 36px}
+main{width:min(100%,520px)}header{text-align:center;margin:8px 0 20px}.eyebrow{font-size:11px;letter-spacing:.28em;color:var(--cyan);font-weight:800}.logo{font-size:clamp(32px,9vw,48px);font-weight:1000;letter-spacing:-.06em;margin:4px 0 0;line-height:1.05}.logo span{color:var(--accent)}.tagline{color:var(--muted);font-size:13px;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stat,.board-wrap,.tray-wrap{background:linear-gradient(145deg,rgba(34,39,71,.96),rgba(23,27,52,.96));border:1px solid var(--line);border-radius:19px;box-shadow:0 12px 32px #05071355}.stat{padding:13px 16px}.stat-label{font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:800}.stat-value{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
+.board-wrap{padding:12px;margin-bottom:12px}.board-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 11px}.board-head strong{font-size:14px}.board-head span{font-size:11px;color:var(--muted)}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:manipulation;user-select:none}.cell{aspect-ratio:1;min-width:0;border-radius:6px;background:#10152c;border:1px solid #292f51;transition:background .12s,border-color .12s}.cell.filled{background:var(--block);border-color:transparent;box-shadow:inset 0 -3px 0 #0002}.cell.hint{background:color-mix(in srgb,var(--block) 48%,#10152c);border-color:var(--block)}
+.tray-wrap{padding:14px}.tray-title{font-size:13px;font-weight:800;margin-bottom:12px}.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.piece{min-height:104px;background:#11162e;border:1px solid #30375d;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:8px;transition:.15s}.piece.selected{border:2px solid var(--accent);background:#302b59;transform:translateY(-2px)}.piece:disabled{opacity:.25;cursor:default}.mini{display:grid;gap:4px}.mini-cell{width:clamp(13px,4vw,18px);aspect-ratio:1;border-radius:4px;background:transparent}.mini-cell.on{background:var(--block);box-shadow:inset 0 -2px 0 #0002}
+.controls{display:flex;gap:9px;margin-top:12px}.btn{border:0;border-radius:13px;padding:13px 15px;font-weight:850;font-size:13px;cursor:pointer}.primary{flex:1;color:#fff;background:linear-gradient(110deg,#7465f6,#9b6df5);box-shadow:0 7px 18px #7867ef44}.secondary{color:var(--text);background:var(--panel2);border:1px solid var(--line)}button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.hint{text-align:center;color:var(--muted);font-size:11px;line-height:1.5;margin:12px 8px 0}.overlay{position:fixed;inset:0;background:#080a18d9;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.modal{width:min(100%,340px);background:#202545;border:1px solid #454d7a;border-radius:22px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}.modal h2{font-size:25px;margin:0 0 6px}.modal p{color:var(--muted);margin:0 0 18px;font-size:13px}.final-score{font-size:40px;font-weight:950;margin:5px 0 18px}.footer{text-align:center;color:#777fa8;font-size:10px;margin-top:19px;letter-spacing:.08em}
+@media(max-width:360px){body{padding:14px 9px}.board{gap:3px}.cell{border-radius:4px}.piece{min-height:88px}.tray{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">PUZZLE • THINK • CLEAR</div><h1 class="logo">DANÉ <span>BLOCKS</span></h1><p class="tagline">Susun balok. Bersihkan papan. Pecahkan rekor.</p></header>
+<section class="stats" aria-label="Statistik permainan">
+ <div class="stat"><div class="stat-label">SKOR</div><div class="stat-value" id="score">0</div></div>
+ <div class="stat"><div class="stat-label">REKOR TERBAIK</div><div class="stat-value" id="best">0</div></div>
+</section>
+<section class="board-wrap"><div class="board-head"><strong>PAPAN 8 × 8</strong><span id="status" aria-live="polite">Pilih balok di bawah</span></div><div class="board" id="board" role="group" aria-label="Papan permainan 8 kali 8"></div></section>
+<section class="tray-wrap"><div class="tray-title">PILIH BALOK</div><div class="tray" id="tray"></div></section>
+<div class="controls"><button class="btn primary" id="newGame">↻ GAME BARU</button><button class="btn secondary" id="cancel">BATAL PILIH</button></div>
+<p class="hint">Ketuk salah satu balok, lalu ketuk posisi di papan untuk memasangnya.<br>Baris atau kolom penuh akan terhapus. Tidak perlu terburu-buru!</p>
+<div class="footer">DANÉ BLOCKS · MADE FOR PUZZLE LOVERS</div>
+</main>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle"><div class="modal"><div class="eyebrow">GAME OVER</div><h2 id="overTitle">Permainan selesai!</h2><p>Sudah tidak ada ruang untuk balok yang tersedia.</p><div class="final-score" id="finalScore">0</div><button class="btn primary" id="playAgain">MAIN LAGI</button></div></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const COLORS=['#59a8ff','#a47aff','#35d6b0','#ffad5c','#ff729b','#f1d35b'];
+const SHAPES=[
+ [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[1,0],[1,1]],
+ [[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],
+ [[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,2]],
+ [[0,0],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,1],[1,2]],
+ [[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],
+ [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+ [[0,0],[0,1],[0,2],[1,1],[2,1]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+ [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]]
+];
+let grid,score,pieces,selected=-1,best=0,gameOver=false;
+try{best=Number(localStorage.getItem('daneBlocksBest'))||0}catch(e){}
+$('best').textContent=best;
+function randomPiece(){return {cells:SHAPES[Math.floor(Math.random()*SHAPES.length)].map(([r,c])=>[r,c]),color:COLORS[Math.floor(Math.random()*COLORS.length)]}}
+function newPieces(){pieces=[randomPiece(),randomPiece(),randomPiece()]}
+function canPlace(piece,r,c){return piece.cells.every(([dr,dc])=>r+dr<8&&c+dc<8&&!grid[r+dr][c+dc])}
+function hasMove(){return pieces.some(p=>p&&Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>canPlace(p,r,c))).flat().some(Boolean))}
+function render(){
+ $('score').textContent=score.toLocaleString('id-ID');$('best').textContent=best.toLocaleString('id-ID');
+ const board=$('board');board.innerHTML='';
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const cell=document.createElement('button');cell.type='button';cell.className='cell';
+  cell.setAttribute('aria-label',`Baris ${r+1}, kolom ${c+1}`);
+  if(grid[r][c]){cell.classList.add('filled');cell.style.setProperty('--block',grid[r][c])}
+  cell.addEventListener('click',()=>put(r,c));board.appendChild(cell);
+ }
+ const tray=$('tray');tray.innerHTML='';
+ pieces.forEach((p,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='piece'+(selected===i?' selected':'');btn.disabled=!p||gameOver;btn.setAttribute('aria-label',`Pilih balok ${i+1}`);
+  if(p){const maxR=Math.max(...p.cells.map(x=>x[0])),maxC=Math.max(...p.cells.map(x=>x[1]));const mini=document.createElement('div');mini.className='mini';mini.style.gridTemplateColumns=`repeat(${maxC+1},clamp(13px,4vw,18px))`;mini.style.setProperty('--block',p.color);
+   for(let r=0;r<=maxR;r++)for(let c=0;c<=maxC;c++){const d=document.createElement('span');d.className='mini-cell'+(p.cells.some(x=>x[0]===r&&x[1]===c)?' on':'');mini.appendChild(d)}
+   btn.appendChild(mini);
+  }else{btn.textContent='✓'}
+  btn.addEventListener('click',()=>{if(!p||gameOver)return;selected=selected===i?-1:i;$('status').textContent=selected<0?'Pilih balok di bawah':'Sekarang pilih posisi';render()});tray.appendChild(btn);
+ });
+ if(!gameOver)$('status').textContent=selected<0?'Pilih balok di bawah':'Balok dipilih · ketuk papan';
+}
+function put(r,c){
+ if(gameOver)return;
+ if(selected<0){$('status').textContent='Pilih balok terlebih dahulu';return}
+ const p=pieces[selected];if(!p)return;
+ if(!canPlace(p,r,c)){$('status').textContent='Tidak muat di sana — coba tempat lain';return}
+ p.cells.forEach(([dr,dc])=>grid[r+dr][c+dc]=p.color);score+=p.cells.length;
+ const fullRows=[],fullCols=[];
+ for(let y=0;y<8;y++)if(grid[y].every(Boolean))fullRows.push(y);
+ for(let x=0;x<8;x++)if(grid.every(row=>row[x]))fullCols.push(x);
+ if(fullRows.length||fullCols.length){
+  const clear=new Set();fullRows.forEach(y=>{for(let x=0;x<8;x++)clear.add(y*8+x)});fullCols.forEach(x=>{for(let y=0;y<8;y++)clear.add(y*8+x)});
+  clear.forEach(n=>grid[Math.floor(n/8)][n%8]=null);
+  score+=clear.size+10*(fullRows.length+fullCols.length);
+ }
+ pieces[selected]=null;selected=-1;
+ if(score>best){best=score;try{localStorage.setItem('daneBlocksBest',String(best))}catch(e){}}
+ if(pieces.every(x=>!x))newPieces();
+ render();
+ if(!hasMove()){gameOver=true;$('finalScore').textContent=score.toLocaleString('id-ID');$('overlay').classList.add('show');render()}
+}
+function start(){grid=Array.from({length:8},()=>Array(8).fill(null));score=0;selected=-1;gameOver=false;newPieces();$('overlay').classList.remove('show');render()}
+$('newGame').addEventListener('click',start);$('playAgain').addEventListener('click',start);$('cancel').addEventListener('click',()=>{selected=-1;render()});
+start();
+})();
+</script>
+</body>
+</html>
